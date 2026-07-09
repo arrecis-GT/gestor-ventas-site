@@ -1,6 +1,87 @@
-﻿@{
+﻿@model IEnumerable<GestorVentasSite.Models.VentaDto>
+
+@{
     ViewData["Title"] = "Lista de ventas";
 }
 
-<h2 class="mt-5">Lista de ventas</h2>
-<hr />
+<h2 class="mb-4">Lista de ventas</h2>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="border-0">Id Venta</th>
+                        <th class="border-0">Fecha</th>
+                        <th class="border-0">Cliente</th>
+                        <th class="border-0">Total</th>
+                        <th class="border-0">Detalles</th>
+                    </tr>
+                </thead>
+                <tbody class="border-top-0">
+                    @if (Model != null && Model.Any())
+                    {
+                        foreach (var venta in Model)
+                        {
+                            var totalVenta = venta.Detalle.Sum(d => d.SubTotal);
+
+                            <tr>
+                                <td>@venta.IdVenta</td>
+                                <td>@venta.Fecha.ToString("dd/MM/yyyy")</td>
+                                <td>@venta.NombreCliente</td>
+                                <td class="fw-bold">Q@(totalVenta.ToString("0.00"))</td>
+                                <td>
+                                    @if (venta.Detalle.Any())
+                                    {
+                                        <details>
+                                            <summary class="text-primary fw-semibold" style="cursor: pointer; user-select: none;">
+                                                Ver productos (@venta.Detalle.Count)
+                                            </summary>
+
+                                            <div class="p-3 mt-2 bg-white border rounded">
+                                                <table class="table table-borderless table-sm mb-0 align-middle">
+                                                    <thead class="border-bottom">
+                                                        <tr>
+                                                            <th class="pb-2">Producto</th>
+                                                            <th class="pb-2">Precio</th>
+                                                            <th class="pb-2 text-center">Cantidad</th>
+                                                            <th class="pb-2 text-end">Subtotal</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        @foreach (var item in venta.Detalle)
+                                                        {
+                                                            <tr class="border-bottom">
+                                                                <td class="py-2 fw-semibold">@item.NombreProducto</td>
+                                                                <td class="py-2">Q@(item.PrecioUnitario.ToString("0.00"))</td>
+                                                                <td class="py-2 text-center">
+                                                                    <span class="badge bg-secondary rounded px-2 py-1 fs-6">
+                                                                        @item.Cantidad
+                                                                    </span>
+                                                                </td>
+                                                                <td class="py-2 text-end fw-bold">Q@(item.SubTotal.ToString("0.00"))</td>
+                                                            </tr>
+                                                        }
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </details>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="5" class="text-center py-4 text-muted">
+                                No se encontraron ventas registradas.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
