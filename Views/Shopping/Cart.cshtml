@@ -30,6 +30,11 @@
     <div class="col-md-4">
         <div class="card shadow-sm">
             <div class="card-body">
+
+                <div class="text-end mb-2">
+                    <button id="btn-vaciar" class="btn btn-danger btn-sm d-none" onclick="vaciarCarrito()">vaciar carrito</button>
+                </div>
+
                 <h4 class="card-title mb-4">Resumen de Venta</h4>
 
                 <div class="d-flex justify-content-between mb-3">
@@ -73,6 +78,7 @@
             var totalEl = document.getElementById('resumen-total');
             var cantidadEl = document.getElementById('resumen-cantidad');
             var btnPagar = document.getElementById('btn-pagar');
+            var btnVaciar = document.getElementById('btn-vaciar');
 
             // Limpiar contenido previo
             tbody.innerHTML = "";
@@ -83,6 +89,7 @@
             if (carrito.length == 0) {
                 tabla.classList.add('d-none');
                 msjVacio.classList.remove('d-none');
+                btnVaciar.classList.add('d-none');
                 totalEl.innerText = "Q0.00";
                 cantidadEl.innerText = "0 Articulos";
                 btnPagar.disabled = true;
@@ -92,6 +99,7 @@
             // Mostrar tabla si hay productos
             tabla.classList.remove('d-none');
             msjVacio.classList.add('d-none');
+            btnVaciar.classList.remove('d-none');
             btnPagar.disabled = false;
 
             var htmlFilas = "";
@@ -118,6 +126,19 @@
                 cantidadEl.innerText = "1 Articulo";
             } else {
                 cantidadEl.innerText = totalItems + " Articulos";
+            }
+        }
+
+        function vaciarCarrito() {
+            var confirmacion = confirm("¿Estás seguro de vaciar el carrito?");
+
+            if (confirmacion == true) {
+                localStorage.removeItem('carritoVentas');
+                renderizarCarrito();
+
+                if (typeof actualizarContadorCarrito === "function") {
+                    actualizarContadorCarrito();
+                }
             }
         }
     </script>
