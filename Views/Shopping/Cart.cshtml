@@ -141,5 +141,65 @@
                 }
             }
         }
+
+        // Realizar venta 
+
+        document.addEventListener("DOMContentLoaded", function () {
+             renderizarCarrito();
+             document.getElementById('btn-pagar').addEventListener('click', realizarVenta);
+        });
+
+        function realizarVenta() {
+            var carritoString = localStorage.getItem('carritoVentas');
+            if (carritoString == null) return;
+
+            var carrito = JSON.parse(carritoString);
+            if (carrito.length == 0) return;
+
+            var payload = {
+                ClienteId: 1,
+                Detalle: carrito.map(function (producto) {
+                    return {
+                        ProductoId: producto.id || producto.productoId,
+                        Cantidad: producto.cantidad
+                    };
+                })
+            };
+
+            //Cambiar estado del boton
+            var btnPagar = document.getElementById('btn-pagar');
+            var textoOriginal = btnPagar.innerText;
+            btnPagar.disabled = true;
+            btnPagar.innerText = "Procesando...";
+
+            // Hacer la petición al controlador
+            fetch('/Sales/RegistrarVenta', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(payload)
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    alert("¡Venta registrada con éxito!");
+                    localStorage.removeItem('carritoVentas');
+                    if (typeof actualizarContadorCarrito === "function") {
+                        actualizarContadorCarrito();
+                    }
+                    window.location.href = '/Sales/List';
+                } else {
+                    alert(data.message || "Error al registrar la venta.");
+                    btnPagar.disabled = false;
+                    btnPagar.innerText = textoOriginal;
+                }
+            })
+            .catch(error => {
+                btnPagar.disabled = false;
+                btnPagar.innerText = textoOriginal;
+            });
+        }
+
     </script>
 }

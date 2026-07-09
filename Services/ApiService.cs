@@ -6,6 +6,8 @@ namespace GestorVentasSite.Services
     {
         Task<IEnumerable<ProductoDto>> ObtenerProductos();
         Task<IEnumerable<VentaDto>> ObtenerVentas();
+
+        Task<bool> RegistrarVenta(RegistrarVentaDto payload);
     }
     public class ApiService: IApiService
     {
@@ -26,6 +28,12 @@ namespace GestorVentasSite.Services
         {
             return await _httpClient.GetFromJsonAsync<IEnumerable<VentaDto>>("ventas/ListarVentas")
                        ?? Enumerable.Empty<VentaDto>();
+        }
+
+        public async Task<bool> RegistrarVenta(RegistrarVentaDto payload)
+        {
+            var response = await _httpClient.PostAsJsonAsync("ventas/RegistrarVenta", payload);
+            return response.IsSuccessStatusCode;
         }
 
     }
