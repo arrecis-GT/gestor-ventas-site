@@ -1,4 +1,6 @@
-﻿@{
+﻿@model IEnumerable<GestorVentasSite.Models.ClienteDto>
+
+@{
     ViewData["Title"] = "Carrito de Compras";
 }
 
@@ -7,6 +9,23 @@
 
 <div class="row mt-4">
     <div class="col-md-8">
+
+        <div class="row mb-4">
+            <div class="col-md-8">
+                <label for="select-cliente" class="form-label fw-bold">Seleccionar Cliente:</label>
+                <select id="select-cliente" class="form-select border-primary shadow-sm">
+                    <option value="">Elija un cliente</option>
+                    @if (Model != null)
+                    {
+                        foreach (var cliente in Model)
+                        {
+                            <option value="@cliente.IdCliente">@cliente.Nombre</option>
+                        }
+                    }
+                </select>
+            </div>
+        </div>
+
         <div class="table-responsive">
             <table class="table table-hover align-middle" id="tabla-carrito">
                 <thead class="table-light">
@@ -60,7 +79,8 @@
 @section Scripts {
     <script>
         document.addEventListener("DOMContentLoaded", function () {
-            renderizarCarrito();
+             renderizarCarrito();
+             document.getElementById('btn-pagar').addEventListener('click', realizarVenta);
         });
 
         function renderizarCarrito() {
@@ -121,7 +141,6 @@
 
             tbody.innerHTML = htmlFilas;
             totalEl.innerText = "Q" + granTotal.toFixed(2);
-
             if (totalItems == 1) {
                 cantidadEl.innerText = "1 Articulo";
             } else {
@@ -131,7 +150,6 @@
 
         function vaciarCarrito() {
             var confirmacion = confirm("¿Estás seguro de vaciar el carrito?");
-
             if (confirmacion == true) {
                 localStorage.removeItem('carritoVentas');
                 renderizarCarrito();
@@ -142,14 +160,17 @@
             }
         }
 
-        // Realizar venta 
-
-        document.addEventListener("DOMContentLoaded", function () {
-             renderizarCarrito();
-             document.getElementById('btn-pagar').addEventListener('click', realizarVenta);
-        });
-
         function realizarVenta() {
+            // Validar Cliente
+            var selectCliente = document.getElementById('select-cliente');
+            var clienteId = selectCliente.value;
+
+            if (!clienteId) {
+                alert("Por favor, seleccione un cliente antes de realizar la venta.");
+                selectCliente.focus();
+                return;
+            }
+
             var carritoString = localStorage.getItem('carritoVentas');
             if (carritoString == null) return;
 
@@ -157,7 +178,7 @@
             if (carrito.length == 0) return;
 
             var payload = {
-                ClienteId: 1,
+                ClienteId: parseInt(clienteId),
                 Detalle: carrito.map(function (producto) {
                     return {
                         ProductoId: producto.id || producto.productoId,
@@ -200,6 +221,5 @@
                 btnPagar.innerText = textoOriginal;
             });
         }
-
     </script>
 }
