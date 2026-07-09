@@ -4,3 +4,121 @@
 
 <h2 class="mt-5">Carrito de Compras</h2>
 <hr />
+
+<div class="row mt-4">
+    <div class="col-md-8">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle" id="tabla-carrito">
+                <thead class="table-light">
+                    <tr>
+                        <th>Producto</th>
+                        <th class="text-center">Precio</th>
+                        <th class="text-center">Cantidad</th>
+                        <th class="text-end">Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody id="cart-tbody">
+                </tbody>
+            </table>
+        </div>
+
+        <div id="mensaje-vacio" class="alert alert-info text-center d-none">
+            El carrito esta vacio!
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h4 class="card-title mb-4">Resumen de Venta</h4>
+
+                <div class="d-flex justify-content-between mb-3">
+                    <span class="text-muted">Artículos en carrito:</span>
+                    <strong id="resumen-cantidad">0 Productos</strong>
+                </div>
+
+                <hr />
+
+                <div class="d-flex justify-content-between mb-4 fs-5">
+                    <strong>Total a Pagar:</strong>
+                    <strong id="resumen-total" class="text-primary">Q0.00</strong>
+                </div>
+
+                <button id="btn-pagar" class="btn btn-success w-100" disabled>
+                    Realizar venta
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            renderizarCarrito();
+        });
+
+        function renderizarCarrito() {
+            var carritoString = localStorage.getItem('carritoVentas');
+            var carrito = [];
+
+            if (carritoString != null) {
+                carrito = JSON.parse(carritoString);
+            }
+
+            // Referencias al DOM
+            var tbody = document.getElementById('cart-tbody');
+            var tabla = document.getElementById('tabla-carrito');
+            var msjVacio = document.getElementById('mensaje-vacio');
+            var totalEl = document.getElementById('resumen-total');
+            var cantidadEl = document.getElementById('resumen-cantidad');
+            var btnPagar = document.getElementById('btn-pagar');
+
+            // Limpiar contenido previo
+            tbody.innerHTML = "";
+            var granTotal = 0;
+            var totalItems = 0;
+
+            // Validar si el carrito esta vacio
+            if (carrito.length == 0) {
+                tabla.classList.add('d-none');
+                msjVacio.classList.remove('d-none');
+                totalEl.innerText = "Q0.00";
+                cantidadEl.innerText = "0 Articulos";
+                btnPagar.disabled = true;
+                return;
+            }
+
+            // Mostrar tabla si hay productos
+            tabla.classList.remove('d-none');
+            msjVacio.classList.add('d-none');
+            btnPagar.disabled = false;
+
+            var htmlFilas = "";
+
+            // Armar la tabla segun el carrito
+            for (var i = 0; i < carrito.length; i++) {
+                var producto = carrito[i];
+                var subtotalFila = producto.precio * producto.cantidad;
+
+                granTotal = granTotal + subtotalFila;
+                totalItems = totalItems + producto.cantidad;
+                htmlFilas = htmlFilas + "<tr>";
+                htmlFilas = htmlFilas + "<td><b>" + producto.nombre + "</b></td>";
+                htmlFilas = htmlFilas + "<td class='text-center'>Q" + producto.precio.toFixed(2) + "</td>";
+                htmlFilas = htmlFilas + "<td class='text-center'><span class='badge bg-secondary px-3 py-2'>" + producto.cantidad + "</span></td>";
+                htmlFilas = htmlFilas + "<td class='text-end fw-bold'>Q" + subtotalFila.toFixed(2) + "</td>";
+                htmlFilas = htmlFilas + "</tr>";
+            }
+
+            tbody.innerHTML = htmlFilas;
+            totalEl.innerText = "Q" + granTotal.toFixed(2);
+
+            if (totalItems == 1) {
+                cantidadEl.innerText = "1 Articulo";
+            } else {
+                cantidadEl.innerText = totalItems + " Articulos";
+            }
+        }
+    </script>
+}
