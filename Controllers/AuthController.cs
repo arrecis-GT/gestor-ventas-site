@@ -4,9 +4,15 @@ namespace GestorVentasSite.Controllers
 {
     public class AuthController : Controller
     {
-        public IActionResult Login()
+        public IActionResult LoginView()
         {
-            return View();
+            return View("Login");
+        }
+
+        [HttpPost]
+        public IActionResult Login(string user, string password)
+        {
+            return Redirect("/Home/Products");
         }
     }
 }
