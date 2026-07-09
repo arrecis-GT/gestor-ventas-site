@@ -1,4 +1,6 @@
-﻿@{
+﻿@model IEnumerable<GestorVentasSite.Models.ProductoDto>
+
+@{
     ViewData["Title"] = "Catálogo de Productos";
 }
 
@@ -6,19 +8,34 @@
 <hr />
 
 <div class="row mt-5">
-    <div class="col-md-4 mb-4">
-        <div class="card">
-            <div class="card-body">
-                <h5 class="card-title">Pizarra blanca</h5>
-            
-                <p class="card-text">
-                    <strong>Precio:</strong> Q150.00 <br />
-                    <strong>Stock:</strong> 26
-                </p>
 
-                <button type="button" class="btn btn-primary">Agregar al carrito</button>
+    @if (Model != null && Model.Any() )
+    {
+        @foreach(var producto in Model)
+        {
+            <div class="col-md-4 mb-4">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">@producto.Nombre</h5>
+
+                        <p class="card-text">
+                            <strong>Precio:</strong> Q@(producto.Precio) <br />
+                            <strong>Stock:</strong> @producto.Stock
+                        </p>
+
+                        <button type="button" class="btn btn-primary">Agregar al carrito</button>
+                    </div>
+                </div>
+            </div>
+        }
+    } 
+    else
+    {
+        <div class="col-12">
+            <div class="alert alert-warning text-center">
+                No hay productos disponibles.
             </div>
         </div>
-    </div>
+    }
 
 </div>
