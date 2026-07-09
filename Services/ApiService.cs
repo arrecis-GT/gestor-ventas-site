@@ -36,5 +36,11 @@ namespace GestorVentasSite.Services
             return response.IsSuccessStatusCode;
         }
 
+        public async Task<IEnumerable<ClienteDto>> ObtenerClientes()
+        {
+            return await _httpClient.GetFromJsonAsync<IEnumerable<ClienteDto>>("clientes/ListarClientes")
+                       ?? Enumerable.Empty<ClienteDto>();
+        }
+
     }
 }
