@@ -12,7 +12,7 @@ gestor-ventas-site/appsettings.json
 # 4. Compilar el proyecto
 dotnet build
 
-# 5. Ejecutar la API
+# 5. Ejecutar el proyecto
 dotnet run
 
 # 6. Validar la ejecución del proyecto
