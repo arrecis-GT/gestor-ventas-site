@@ -1,12 +1,23 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using GestorVentasSite.Services;
+using Microsoft.AspNetCore.Mvc;
 
 namespace GestorVentasSite.Controllers
 {
     public class Shopping : Controller
     {
-        public IActionResult Cart()
+
+        private readonly IApiService _apiService;
+
+        public Shopping(IApiService apiService)
         {
-            return View();
+            _apiService = apiService;
+        }
+
+        public async Task<IActionResult> Cart()
+        {
+            var clientes = await _apiService.ObtenerClientes();
+
+            return View(clientes);
         }
     }
 }

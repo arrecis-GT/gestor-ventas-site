@@ -6,8 +6,9 @@ namespace GestorVentasSite.Services
     {
         Task<IEnumerable<ProductoDto>> ObtenerProductos();
         Task<IEnumerable<VentaDto>> ObtenerVentas();
-
         Task<bool> RegistrarVenta(RegistrarVentaDto payload);
+        Task<IEnumerable<ClienteDto>> ObtenerClientes();
+
     }
     public class ApiService: IApiService
     {
