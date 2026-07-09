@@ -1,4 +1,17 @@
+using GestorVentasSite.Services;
+
 var builder = WebApplication.CreateBuilder(args);
+
+// Inyectar URL base
+var apiBaseUrl = builder.Configuration.GetValue<string>("Settings:BaseUrl");
+
+builder.Services.AddHttpClient<IApiService, ApiService>(client =>
+{
+    if (!string.IsNullOrEmpty(apiBaseUrl))
+    {
+        client.BaseAddress = new Uri(apiBaseUrl);
+    }
+});
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
