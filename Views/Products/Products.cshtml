@@ -23,7 +23,13 @@
                             <strong>Stock:</strong> @producto.Stock
                         </p>
 
-                        <button type="button" class="btn btn-primary">Agregar al carrito</button>
+                        <button 
+                            type="button" 
+                            class="btn btn-primary"
+                            onclick="agregarAlCarrito(@producto.IdProducto, '@producto.Nombre', @producto.Precio)"
+                            @(producto.Stock == 0 ? "disabled": "")>
+                            Agregar al carrito
+                        </button>
                     </div>
                 </div>
             </div>
@@ -39,3 +45,25 @@
     }
 
 </div>
+
+@section Scripts {
+    <script>
+        function agregarAlCarrito(id, nombre, precio) {
+
+            let carrito = JSON.parse(localStorage.getItem('carritoVentas')) || [];
+            let productoExistente = carrito.find(p => p.id === id);
+
+            if (productoExistente) {
+                productoExistente.cantidad += 1;
+            } else {
+                carrito.push({
+                    id: id,
+                    nombre: nombre,
+                    precio: precio,
+                    cantidad: 1
+                });
+            }
+            localStorage.setItem('carritoVentas', JSON.stringify(carrito));
+        }
+    </script>
+}
