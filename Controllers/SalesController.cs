@@ -1,12 +1,23 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using GestorVentasSite.Services;
+using Microsoft.AspNetCore.Mvc;
 
 namespace GestorVentasSite.Controllers
 {
     public class SalesController : Controller
     {
-        public IActionResult List()
+        private readonly IApiService _apiService;
+
+        public SalesController(IApiService apiService)
         {
-            return View("Sales");
+            _apiService = apiService;
+        }
+
+        [Route("Sales/List")]
+        [HttpGet]
+        public async Task<IActionResult> List()
+        {
+            var ventas = await _apiService.ObtenerVentas();
+            return View("Sales", ventas);
         }
     }
 }
