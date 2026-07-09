@@ -17,7 +17,7 @@ namespace GestorVentasSite.Services
         public async Task<IEnumerable<ProductoDto>> ObtenerProductos()
         {
         
-        return await _httpClient.GetFromJsonAsync<IEnumerable<ProductoDto>>("ListarProductos")
+        return await _httpClient.GetFromJsonAsync<IEnumerable<ProductoDto>>("productos/ListarProductos")
                    ?? Enumerable.Empty<ProductoDto>();
         }
 
